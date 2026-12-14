@@ -4,7 +4,6 @@ set -euo pipefail
 
 XRAY_CONFIG="/usr/local/etc/xray/config.json"
 XRAY_PORT="443"
-# Строго без https://
 DEST_DOMAIN="microsoft.com"
 
 GREEN='\033[0;32m'
@@ -29,8 +28,9 @@ install_dependencies() {
 
 install_xray() {
     log "Установка или обновление Xray..."
-    local script_url="https://githubusercontent.com"
-    curl -fsSL "$script_url" -o /tmp/install-xray.sh
+    local gh_host="github.com"
+    local gh_path="XTLS/Xray-install/raw/main/install-release.sh"
+    curl -fsSL "https://${gh_host}/${gh_path}" -o /tmp/install-xray.sh
     bash /tmp/install-xray.sh install
     rm -f /tmp/install-xray.sh
 }
@@ -126,14 +126,15 @@ main() {
 
     UUID=$(xray uuid)
     KEYS=$(xray x25519)
-    PRIV_KEY=$(echo "$KEYS" | awk '/Private key:/ {print $3}')
-    PUB_KEY=$(echo "$KEYS" | awk '/Public key:/ {print $3}')
+    PRIV_KEY=$(echo "$KEYS" | awk -F': ' '/^(PrivateKey|Private key):/ {print $2}' | tr -d '[:space:]')
+    PUB_KEY=$(echo "$KEYS" | awk -F': ' '/^(Password|Public key):/ {print $2}' | tr -d '[:space:]')
     SHORT_ID=$(openssl rand -hex 4)
 
     create_config "$UUID" "$PRIV_KEY" "$SHORT_ID"
     validate_and_start
 
-    IP=$(curl -fsSL https://ipify.org || echo "YOUR_SERVER_IP")
+    local ip_host="api.ipify.org"
+    IP=$(curl -fsSL "https://${ip_host}" || echo "YOUR_SERVER_IP")
 
     echo
     echo "===================================================="
