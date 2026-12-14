@@ -4,8 +4,8 @@ set -euo pipefail
 
 XRAY_CONFIG="/usr/local/etc/xray/config.json"
 XRAY_PORT="443"
-# Чистый домен без https:// (должен поддерживать TLS 1.3 и H2)
-DEST_DOMAIN="https://microsoft.com"
+# Строго без https://
+DEST_DOMAIN="microsoft.com"
 
 GREEN='\033[0;32m'
 RED='\033[0;31m'
@@ -29,7 +29,10 @@ install_dependencies() {
 
 install_xray() {
     log "Установка или обновление Xray..."
-    bash -c "$(curl -L https://github.com)" @ install
+    local script_url="https://githubusercontent.com"
+    curl -fsSL "$script_url" -o /tmp/install-xray.sh
+    bash /tmp/install-xray.sh install
+    rm -f /tmp/install-xray.sh
 }
 
 create_config() {
@@ -130,7 +133,7 @@ main() {
     create_config "$UUID" "$PRIV_KEY" "$SHORT_ID"
     validate_and_start
 
-    IP=$(curl -s https://ipify.org || echo "YOUR_SERVER_IP")
+    IP=$(curl -fsSL https://ipify.org || echo "YOUR_SERVER_IP")
 
     echo
     echo "===================================================="
