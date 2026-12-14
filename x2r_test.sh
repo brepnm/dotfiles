@@ -4,7 +4,7 @@ set -euo pipefail
 
 XRAY_CONFIG="/usr/local/etc/xray/config.json"
 XRAY_PORT="443"
-# Сайт, под который маскируется трафик (должен поддерживать TLS 1.3 и H2)
+# Чистый домен без https:// (должен поддерживать TLS 1.3 и H2)
 DEST_DOMAIN="https://microsoft.com"
 
 GREEN='\033[0;32m'
@@ -29,7 +29,7 @@ install_dependencies() {
 
 install_xray() {
     log "Установка или обновление Xray..."
-    bash <(curl -L https://github.com)
+    bash -c "$(curl -L https://github.com)" @ install
 }
 
 create_config() {
@@ -112,7 +112,6 @@ validate_and_start() {
 main() {
     require_root
     
-    # Закрываем старый порт и открываем 443
     if command -v ufw &> /dev/null; then
         ufw delete allow 10000/tcp || true
         ufw allow 443/tcp
